@@ -144,6 +144,9 @@
 
   // State
   const state = {
+    inReader: false,
+    bookBuilt: false,
+    thumbsBuilt: false,
     singleMode: window.innerWidth < 860,
     manualMode: false,
     spread: 0, // 0..12 in 2-page mode
@@ -157,7 +160,21 @@
     isAnimating: false,
   };
 
-  // DOM References
+  // DOM References - Landing & View Switching
+  const landingPage = document.getElementById("landingPage");
+  const appShell = document.getElementById("appShell");
+  const btnBackToLanding = document.getElementById("btnBackToLanding");
+  const navOpenReader = document.getElementById("navOpenReader");
+  const navOpenStudy = document.getElementById("navOpenStudy");
+  const heroStartReading = document.getElementById("heroStartReading");
+  const heroShowcase = document.getElementById("heroShowcase");
+  const landingChaptersGrid = document.getElementById("landingChaptersGrid");
+  const previewRail = document.getElementById("previewRail");
+  const previewOpenThumbs = document.getElementById("previewOpenThumbs");
+  const ctaOpenReader = document.getElementById("ctaOpenReader");
+  const ctaOpenQuiz = document.getElementById("ctaOpenQuiz");
+
+  // DOM References - Flipbook Reader
   const stage = document.getElementById("stage");
   const zoomViewport = document.getElementById("zoomViewport");
   const bookWrapper = document.getElementById("bookWrapper");
@@ -263,7 +280,7 @@
           <span class="cover-pages-badge">5 Chapter · 22 Halaman</span>
         </div>
         <div class="cover-hero">
-          <img src="${pageSrc(1)}" alt="Ilustrasi Sampul Petualangan Lucy di Zaman Praaksara" />
+          <img src="${thumbSrc(1)}" decoding="async" alt="Ilustrasi Sampul Petualangan Lucy di Zaman Praaksara" />
           <div class="cover-hero-scrim">
             <span class="cover-kicker">Edisi Flipbook Interaktif</span>
             <h1 class="cover-title">Petualangan Lucy:<br/>Menjelajahi Zaman Praaksara</h1>
@@ -329,7 +346,6 @@
     img.alt = `Halaman ${pageNum} Komik Zaman Praaksara`;
     img.decoding = "async";
     img.dataset.src = pageSrc(pageNum);
-    if (pageNum <= 4) img.src = pageSrc(pageNum);
 
     const cue = document.createElement("div");
     cue.className = "corner-cue";
@@ -411,7 +427,6 @@
         img.alt = `Halaman ${p} Komik Zaman Praaksara`;
         img.decoding = "async";
         img.dataset.src = pageSrc(p);
-        if (p <= 4) img.src = pageSrc(p);
         front.appendChild(img);
       }
 
@@ -477,17 +492,19 @@
     document.documentElement.style.setProperty("--page-h", `${Math.floor(pageH)}px`);
   }
 
-  // Preload nearby images
+  // Preload nearby images and unload distant ones to keep memory light
   function preloadNearby(centerPage) {
-    const start = Math.max(1, centerPage - 3);
-    const end = Math.min(TOTAL_PAGES, centerPage + 5);
+    const start = Math.max(1, centerPage - 1);
+    const end = Math.min(TOTAL_PAGES, centerPage + 2);
     const imgs = book.querySelectorAll("img[data-src]");
     imgs.forEach((img) => {
       const m = img.dataset.src.match(/page-(\d+)\.jpg/);
       if (!m) return;
       const num = parseInt(m[1], 10);
-      if (num >= start && num <= end && !img.getAttribute("src")) {
-        img.src = img.dataset.src;
+      if (num >= start && num <= end) {
+        if (!img.getAttribute("src")) img.src = img.dataset.src;
+      } else if (Math.abs(num - centerPage) > 5 && img.getAttribute("src")) {
+        img.removeAttribute("src");
       }
     });
   }
@@ -666,6 +683,10 @@
   // Switch between 1-page & 2-page mode preserving current page
   function setSingleMode(enable) {
     if (state.singleMode === enable) return;
+    if (!state.bookBuilt) {
+      state.singleMode = enable;
+      return;
+    }
     let currentPageNum = 0;
     if (state.singleMode) {
       currentPageNum = state.singlePage;
@@ -900,8 +921,12 @@
         btn.title = `Buka Halaman ${p}`;
         btn.innerHTML = `<img src="${thumbSrc(p)}" loading="lazy" alt="Halaman ${p}" /><span class="thumb-label">Hal. ${p}</span>`;
         btn.addEventListener("click", () => {
-          goToPage(p);
           closeThumbs();
+          if (!state.inReader) {
+            openReader(p);
+          } else {
+            goToPage(p);
+          }
         });
         grid.appendChild(btn);
       }
@@ -912,6 +937,10 @@
   }
 
   function openThumbs() {
+    if (!state.thumbsBuilt) {
+      buildThumbnails();
+      state.thumbsBuilt = true;
+    }
     thumbsBackdrop.classList.add("open");
     thumbsBackdrop.setAttribute("aria-hidden", "false");
     syncUI();
@@ -947,7 +976,11 @@
         btn.addEventListener("click", () => {
           const p = parseInt(btn.dataset.jumpPage, 10);
           closeStudyModal();
-          goToPage(p);
+          if (!state.inReader) {
+            openReader(p);
+          } else {
+            goToPage(p);
+          }
         });
       });
       return;
@@ -1037,6 +1070,161 @@
     studyBackdrop.setAttribute("aria-hidden", "true");
   }
 
+  // Landing Page <-> Reader View Switching
+  function ensureBookBuilt() {
+    if (state.bookBuilt) return;
+    if (state.singleMode) buildSingleBook();
+    else buildSpreadBook();
+    state.bookBuilt = true;
+  }
+
+  function openReader(targetPage = null) {
+    state.inReader = true;
+    document.body.classList.remove("mode-landing");
+    document.body.classList.add("mode-reader");
+    appShell.classList.remove("reader-hidden");
+    appShell.setAttribute("aria-hidden", "false");
+    landingPage.setAttribute("aria-hidden", "true");
+
+    // Pre-position before first lazy build to avoid fetching unused pages
+    if (!state.bookBuilt && targetPage !== null) {
+      if (state.singleMode) {
+        state.singlePage = Math.max(0, Math.min(TOTAL_PAGES + 1, targetPage));
+      } else {
+        state.spread = targetPage <= 0 ? 0 : targetPage > TOTAL_PAGES ? TOTAL_LEAVES : Math.ceil(targetPage / 2);
+      }
+    }
+
+    // Recalculate dimensions now that stage is visible, then lazily build book
+    requestAnimationFrame(() => {
+      resizeBook();
+      const wasBuilt = state.bookBuilt;
+      ensureBookBuilt();
+      if (wasBuilt && targetPage !== null) {
+        goToPage(targetPage);
+      } else {
+        syncUI();
+      }
+    });
+  }
+
+  function closeReader() {
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.().catch(() => {});
+    }
+    resetZoom();
+    state.inReader = false;
+    appShell.classList.add("reader-hidden");
+    appShell.setAttribute("aria-hidden", "true");
+    landingPage.setAttribute("aria-hidden", "false");
+    document.body.classList.remove("mode-reader");
+    document.body.classList.add("mode-landing");
+  }
+
+  function buildLandingContent() {
+    if (landingChaptersGrid) {
+      landingChaptersGrid.innerHTML = CHAPTERS.map(
+        (ch) => `
+        <article class="chapter-flow-card reveal">
+          <div>
+            <div class="ch-card-top">
+              <div class="ch-thumb-wrap">
+                <img src="${thumbSrc(ch.startPage)}" loading="lazy" alt="Chapter ${ch.id}: ${ch.title}" />
+              </div>
+              <div class="ch-meta">
+                <span class="ch-era-pill">Chapter ${ch.id} · ${ch.era}</span>
+                <h3>${ch.title}</h3>
+                <span class="ch-pages-span">Halaman ${ch.startPage}–${ch.endPage}</span>
+              </div>
+            </div>
+            <p class="ch-card-desc" style="margin-top:14px;">${ch.summary}</p>
+          </div>
+          <button type="button" class="ch-card-btn" data-open-chapter="${ch.startPage}">
+            Baca Chapter ${ch.id} →
+          </button>
+        </article>
+      `
+      ).join("");
+
+      landingChaptersGrid.querySelectorAll("[data-open-chapter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const p = parseInt(btn.dataset.openChapter, 10);
+          openReader(p);
+        });
+      });
+    }
+
+    if (previewRail) {
+      const previewPages = [
+        { page: 1, tag: "Prolog", title: "Museum & Batu Kuno" },
+        { page: 3, tag: "Pengantar", title: "Arti Nirleka & Fosil" },
+        { page: 6, tag: "Paleolitikum", title: "Food Gathering" },
+        { page: 9, tag: "Mesolitikum", title: "Kjokkenmoddinger" },
+        { page: 12, tag: "Mesolitikum", title: "Lukisan Dinding Gua" },
+        { page: 14, tag: "Neolitikum", title: "Rasi Bintang Waluku" },
+        { page: 18, tag: "Megalitikum", title: "Tugu Batu Menhir" },
+        { page: 21, tag: "Megalitikum", title: "Punden Berundak" },
+      ];
+
+      previewRail.innerHTML = previewPages
+        .map(
+          (item) => `
+          <button type="button" class="preview-tile" data-preview-page="${item.page}" title="Buka Halaman ${item.page}">
+            <img src="${thumbSrc(item.page)}" loading="lazy" alt="Hal. ${item.page}: ${item.title}" />
+            <div class="preview-tile-meta">
+              <span>Hal. ${item.page}</span>
+              <small>${item.title}</small>
+            </div>
+          </button>
+        `
+        )
+        .join("");
+
+      previewRail.querySelectorAll("[data-preview-page]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const p = parseInt(btn.dataset.previewPage, 10);
+          openReader(p);
+        });
+      });
+    }
+  }
+
+  function initScrollReveal() {
+    const targets = document.querySelectorAll(".reveal");
+    if (!("IntersectionObserver" in window)) {
+      targets.forEach((el) => el.classList.add("is-visible"));
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -30px 0px" }
+    );
+    targets.forEach((el) => observer.observe(el));
+  }
+
+  // Landing Events
+  btnBackToLanding?.addEventListener("click", closeReader);
+  navOpenReader?.addEventListener("click", () => openReader(0));
+  heroStartReading?.addEventListener("click", () => openReader(1));
+  ctaOpenReader?.addEventListener("click", () => openReader(1));
+  heroShowcase?.addEventListener("click", () => openReader(1));
+  heroShowcase?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      openReader(1);
+    }
+  });
+  navOpenStudy?.addEventListener("click", () => openStudyModal("summary"));
+  ctaOpenQuiz?.addEventListener("click", () => openStudyModal("quiz"));
+  previewOpenThumbs?.addEventListener("click", openThumbs);
+
   // Controls Wiring
   btnHome.addEventListener("click", () => goToPosition(0));
   btnFirst.addEventListener("click", () => goToPosition(0));
@@ -1106,6 +1294,7 @@
     }
 
     if (thumbsBackdrop.classList.contains("open") || studyBackdrop.classList.contains("open")) return;
+    if (!state.inReader) return;
 
     if (e.key === "ArrowRight" || e.key === " ") {
       e.preventDefault();
@@ -1147,12 +1336,10 @@
         return;
       }
     }
-    resizeBook();
+    if (state.inReader) resizeBook();
   });
 
-  // Initialize
-  resizeBook();
-  buildThumbnails();
-  if (state.singleMode) buildSingleBook();
-  else buildSpreadBook();
+  // Initialize (lazy-build flipbook & thumbnails only when opened)
+  buildLandingContent();
+  initScrollReveal();
 })();
