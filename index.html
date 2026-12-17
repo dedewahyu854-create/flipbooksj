@@ -3,26 +3,249 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>Petualangan Lucy: Menjelajahi Zaman Praaksara — Flipbook Komik Sejarah</title>
-  <meta name="description" content="Flipbook komik edukasi interaktif tentang kehidupan di Zaman Praaksara: Prolog, Paleolitikum, Mesolitikum, Neolitikum, dan Megalitikum." />
+  <title>Petualangan Lucy: Menjelajahi Zaman Praaksara — Komik & Flipbook Interaktif</title>
+  <meta name="description" content="Jelajahi Zaman Praaksara bersama Lucy melalui komik flipbook interaktif: Prolog, Paleolitikum, Mesolitikum, Neolitikum, dan Megalitikum." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
-  <div class="app-shell" id="appShell">
-    <!-- Ambient background glow -->
-    <div class="ambient-bg" aria-hidden="true"></div>
+<body class="mode-landing">
+  <!-- Ambient Light Pastel Background -->
+  <div class="ambient-canvas" aria-hidden="true"></div>
 
-    <!-- Top Header / Toolbar -->
-    <header class="topbar">
-      <div class="topbar-left">
-        <button class="brand-btn" id="btnHome" title="Kembali ke Sampul (Home)">
+  <!-- =========================================================
+       LANDING PAGE
+       ========================================================= -->
+  <div class="landing-page" id="landingPage">
+    <!-- Floating Glass Navbar -->
+    <header class="landing-nav-wrap">
+      <nav class="landing-nav" aria-label="Navigasi Utama">
+        <a href="#hero" class="nav-brand">
           <span class="brand-bracelet" aria-hidden="true"></span>
           <span class="brand-text">
             <strong>Zaman Praaksara</strong>
-            <small>Komik Flipbook Interaktif</small>
+            <small>Edisi Flipbook Komik</small>
+          </span>
+        </a>
+
+        <div class="nav-links">
+          <a href="#chapters" class="nav-link">Alur Chapter</a>
+          <a href="#preview" class="nav-link">Cuplikan</a>
+          <a href="#features" class="nav-link">Fitur</a>
+          <button type="button" class="nav-link btn-as-link" id="navOpenStudy">Materi &amp; Kuis</button>
+        </div>
+
+        <button type="button" class="flow-btn primary sm" id="navOpenReader">
+          <span>Baca Flipbook</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero-section" id="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy reveal">
+          <div class="eyebrow-pill">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span>Komik Edukasi Sejarah · 5 Chapter · 22 Halaman</span>
+          </div>
+
+          <h1 class="hero-title">
+            Jelajahi <span class="text-gradient">Zaman Praaksara</span><br />
+            dalam Pengalaman Flipbook yang Hidup
+          </h1>
+
+          <p class="hero-desc">
+            Ikuti petualangan Lucy yang tak sengaja tersedot pusaran waktu dari ruang museum menuju tahun <strong>50.000 Sebelum Masehi</strong>. Nikmati cerita bergambar, navigasi lintas zaman, ringkasan materi, hingga kuis interaktif dalam satu website yang mulus.
+          </p>
+
+          <div class="hero-actions">
+            <button type="button" class="flow-btn primary lg" id="heroStartReading">
+              <span>Mulai Baca Flipbook</span>
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            </button>
+            <a href="#chapters" class="flow-btn ghost lg">
+              <span>Telusuri 5 Chapter</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </a>
+          </div>
+
+          <div class="hero-stats">
+            <div class="stat-chip">
+              <strong>22</strong>
+              <span>Halaman Komik HD</span>
+            </div>
+            <div class="stat-chip">
+              <strong>4 Babak</strong>
+              <span>Paleolitikum – Megalitikum</span>
+            </div>
+            <div class="stat-chip">
+              <strong>3D Flip</strong>
+              <span>Zoom, Suara &amp; Kuis</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating Layered Comic Showcase -->
+        <div class="hero-visual reveal delay-1">
+          <div class="portal-ring" aria-hidden="true"></div>
+          <div class="showcase-stack" id="heroShowcase" role="button" tabindex="0" aria-label="Buka Flipbook dari Sampul">
+            <figure class="float-card card-back-left">
+              <img src="assets/thumbs/page-09.jpg" decoding="async" alt="Cuplikan Chapter 3 Mesolitikum" />
+              <figcaption>Ch 3 · Mesolitikum</figcaption>
+            </figure>
+            <figure class="float-card card-back-right">
+              <img src="assets/thumbs/page-18.jpg" decoding="async" alt="Cuplikan Chapter 5 Megalitikum" />
+              <figcaption>Ch 5 · Megalitikum</figcaption>
+            </figure>
+            <figure class="float-card card-main">
+              <img src="assets/thumbs/page-01.jpg" decoding="async" alt="Halaman 1 Prolog Petualangan Lucy" />
+              <div class="card-main-overlay">
+                <span class="mini-badge">Prolog · Hal. 1</span>
+                <span class="open-chip">Buka Komik →</span>
+              </div>
+            </figure>
+          </div>
+        </div>
+      </div>
+
+      <!-- Flowing Organic Wave Separator -->
+      <div class="wave-divider" aria-hidden="true">
+        <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
+          <path d="M0,48 C240,115 480,5 720,58 C960,110 1200,20 1440,68 L1440,120 L0,120 Z" />
+        </svg>
+      </div>
+    </section>
+
+    <!-- Chapters Journey Section -->
+    <section class="chapters-section" id="chapters">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-kicker">Alur Lintas Waktu</span>
+          <h2>5 Chapter Petualangan Sejarah</h2>
+          <p>Pilih babak mana saja untuk langsung melompat ke halaman pembuka chapter tersebut di dalam flipbook.</p>
+        </div>
+
+        <div class="chapters-flow-grid" id="landingChaptersGrid">
+          <!-- Populated dynamically from CHAPTERS data -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Preview Strip Section -->
+    <section class="preview-section" id="preview">
+      <div class="container">
+        <div class="section-head row reveal">
+          <div>
+            <span class="section-kicker">Cuplikan Visual</span>
+            <h2>Intip Adegan di Setiap Zaman</h2>
+          </div>
+          <button type="button" class="flow-btn ghost sm" id="previewOpenThumbs">
+            Lihat Semua 22 Halaman →
+          </button>
+        </div>
+
+        <div class="preview-rail reveal" id="previewRail">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Bento Section -->
+    <section class="features-section" id="features">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-kicker">Pengalaman Membaca Modern</span>
+          <h2>Dirancang Nyaman untuk Belajar &amp; Presentasi</h2>
+        </div>
+
+        <div class="bento-grid">
+          <article class="bento-card wide reveal">
+            <div class="bento-icon cyan">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            </div>
+            <h3>Flipbook 3D Responsif &amp; Realistis</h3>
+            <p>Baca dalam mode <strong>2 halaman layaknya buku komik fisik</strong> di layar lebar, atau beralih ke <strong>mode 1 halaman</strong> agar balon dialog terlihat lebih besar di ponsel maupun saat presentasi.</p>
+          </article>
+
+          <article class="bento-card reveal">
+            <div class="bento-icon gold">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+            </div>
+            <h3>Zoom Tajam &amp; Geser Bebas</h3>
+            <p>Perbesar hingga 260% dan geser halaman dengan mulus untuk membaca detail catatan buku sejarah Lucy.</p>
+          </article>
+
+          <article class="bento-card reveal">
+            <div class="bento-icon green">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+            </div>
+            <h3>Ringkasan &amp; Glosarium</h3>
+            <p>Dilengkapi rangkuman poin penting dan kamus istilah seperti <em>Nirleka</em>, <em>Kjokkenmoddinger</em>, hingga <em>Punden Berundak</em>.</p>
+          </article>
+
+          <article class="bento-card wide reveal">
+            <div class="bento-icon cyan">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </div>
+            <h3>Kuis Interaktif Uji Pemahaman</h3>
+            <p>Setelah selesai membaca, uji pemahamanmu dengan 5 soal pilihan ganda lengkap dengan pembahasan halaman tempat jawabannya muncul di komik.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom CTA Banner -->
+    <section class="cta-section">
+      <div class="container">
+        <div class="cta-banner reveal">
+          <div class="cta-glow" aria-hidden="true"></div>
+          <div class="cta-content">
+            <span class="section-kicker">Siap Memulai Perjalanan?</span>
+            <h2>Buka Halaman Pertama Petualangan Lucy</h2>
+            <p>Semua 22 halaman siap dibalik dengan mulus—lengkap dengan efek suara kertas, navigasi chapter, dan mode layar penuh.</p>
+          </div>
+          <div class="cta-buttons">
+            <button type="button" class="flow-btn primary lg" id="ctaOpenReader">
+              <span>Buka Flipbook Sekarang</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+            <button type="button" class="flow-btn ghost lg" id="ctaOpenQuiz">
+              <span>Coba Kuis Sejarah</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="landing-footer">
+      <div class="container footer-inner">
+        <span>Komik Flipbook Edukasi · Zaman Praaksara (Chapter 1–5)</span>
+        <span>22 Halaman · Mode Interaktif Offline &amp; Web</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =========================================================
+       FLIPBOOK READER VIEW
+       ========================================================= -->
+  <div class="app-shell reader-hidden" id="appShell" aria-hidden="true">
+    <!-- Floating Glass Top Toolbar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="back-home-pill" id="btnBackToLanding" title="Kembali ke Landing Page">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          <span>Beranda</span>
+        </button>
+
+        <button class="brand-btn" id="btnHome" title="Kembali ke Sampul Buku (Home)">
+          <span class="brand-bracelet" aria-hidden="true"></span>
+          <span class="brand-text">
+            <strong>Zaman Praaksara</strong>
+            <small>Flipbook Reader</small>
           </span>
         </button>
       </div>
@@ -103,7 +326,6 @@
 
     <!-- Main Flipbook Stage -->
     <main class="stage" id="stage">
-      <!-- Floating Side Navigation Arrows -->
       <button class="nav-arrow prev" id="btnPrevSide" aria-label="Halaman Sebelumnya" title="Halaman Sebelumnya (←)">
         <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="15 18 9 12 15 6"/>
@@ -112,10 +334,7 @@
 
       <div class="zoom-viewport" id="zoomViewport">
         <div class="book-wrapper" id="bookWrapper">
-          <!-- 3D Book Container -->
-          <div class="book" id="book" aria-label="Buku Komik Flipbook Zaman Praaksara">
-            <!-- Leaves injected dynamically by app.js -->
-          </div>
+          <div class="book" id="book" aria-label="Buku Komik Flipbook Zaman Praaksara"></div>
         </div>
       </div>
 
@@ -125,13 +344,12 @@
         </svg>
       </button>
 
-      <!-- Hint Pill on Cover / Zoom -->
       <div class="stage-hint" id="stageHint">
         Klik halaman, seret tepi, atau tekan <strong>← / →</strong> untuk membalik • Tekan <strong>Z</strong> / tombol <strong>+</strong> untuk zoom
       </div>
     </main>
 
-    <!-- Bottom Controls & Progress Bar -->
+    <!-- Floating Glass Bottom Bar -->
     <footer class="bottombar">
       <div class="bottom-nav">
         <button class="ctrl-btn" id="btnFirst" title="Sampul Depan (Home)">
@@ -171,9 +389,7 @@
         </div>
         <button class="close-btn" id="btnCloseThumbs" aria-label="Tutup">&times;</button>
       </div>
-      <div class="drawer-body" id="thumbsGrid">
-        <!-- Populated dynamically -->
-      </div>
+      <div class="drawer-body" id="thumbsGrid"></div>
     </div>
   </aside>
 
@@ -192,9 +408,7 @@
         <button class="tab-btn" data-tab="glossary">Glosarium Istilah</button>
         <button class="tab-btn" data-tab="quiz">Kuis Interaktif (5 Soal)</button>
       </div>
-      <div class="modal-body" id="studyBody">
-        <!-- Populated dynamically -->
-      </div>
+      <div class="modal-body" id="studyBody"></div>
     </div>
   </aside>
 
