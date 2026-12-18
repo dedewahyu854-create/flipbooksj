@@ -145,6 +145,8 @@
   // State
   const state = {
     inReader: false,
+    inGame: false,
+    gameLoaded: false,
     bookBuilt: false,
     thumbsBuilt: false,
     singleMode: window.innerWidth < 860,
@@ -172,7 +174,22 @@
   const previewRail = document.getElementById("previewRail");
   const previewOpenThumbs = document.getElementById("previewOpenThumbs");
   const ctaOpenReader = document.getElementById("ctaOpenReader");
+  const ctaOpenGame = document.getElementById("ctaOpenGame");
   const ctaOpenQuiz = document.getElementById("ctaOpenQuiz");
+  const navOpenGame = document.getElementById("navOpenGame");
+  const heroOpenGame = document.getElementById("heroOpenGame");
+  const sectionOpenGame = document.getElementById("sectionOpenGame");
+  const btnReaderToGame = document.getElementById("btnReaderToGame");
+
+  // DOM References - Integrated Game Shell
+  const gameShell = document.getElementById("gameShell");
+  const gameFrame = document.getElementById("gameFrame");
+  const btnGameBackToLanding = document.getElementById("btnGameBackToLanding");
+  const btnGameToReader = document.getElementById("btnGameToReader");
+  const btnGameReload = document.getElementById("btnGameReload");
+  const btnGameFullscreen = document.getElementById("btnGameFullscreen");
+  const googleFormFrame = document.getElementById("googleFormFrame");
+  const btnReloadGoogleForm = document.getElementById("btnReloadGoogleForm");
 
   // DOM References - Flipbook Reader
   const stage = document.getElementById("stage");
@@ -1079,6 +1096,13 @@
   }
 
   function openReader(targetPage = null) {
+    if (state.inGame) {
+      state.inGame = false;
+      gameShell.classList.add("game-hidden");
+      gameShell.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("mode-game");
+    }
+
     state.inReader = true;
     document.body.classList.remove("mode-landing");
     document.body.classList.add("mode-reader");
@@ -1119,6 +1143,58 @@
     landingPage.setAttribute("aria-hidden", "false");
     document.body.classList.remove("mode-reader");
     document.body.classList.add("mode-landing");
+  }
+
+  function openGame() {
+    if (state.inReader) {
+      resetZoom();
+      state.inReader = false;
+      appShell.classList.add("reader-hidden");
+      appShell.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("mode-reader");
+    }
+
+    state.inGame = true;
+    document.body.classList.remove("mode-landing");
+    document.body.classList.add("mode-game");
+    gameShell.classList.remove("game-hidden");
+    gameShell.setAttribute("aria-hidden", "false");
+    landingPage.setAttribute("aria-hidden", "true");
+
+    if (!state.gameLoaded) {
+      gameFrame.src = "game/jejak-praaksara.html";
+      state.gameLoaded = true;
+    }
+
+    requestAnimationFrame(() => {
+      try {
+        gameFrame.contentWindow?.focus();
+      } catch (_) {
+        // Ignore cross-frame focus restrictions
+      }
+    });
+  }
+
+  function closeGame() {
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.().catch(() => {});
+    }
+    state.inGame = false;
+    gameShell.classList.add("game-hidden");
+    gameShell.setAttribute("aria-hidden", "true");
+    landingPage.setAttribute("aria-hidden", "false");
+    document.body.classList.remove("mode-game");
+    document.body.classList.add("mode-landing");
+  }
+
+  function reloadGame() {
+    gameFrame.src = "game/jejak-praaksara.html";
+    state.gameLoaded = true;
+    requestAnimationFrame(() => {
+      try {
+        gameFrame.contentWindow?.focus();
+      } catch (_) {}
+    });
   }
 
   function buildLandingContent() {
@@ -1224,6 +1300,30 @@
   navOpenStudy?.addEventListener("click", () => openStudyModal("summary"));
   ctaOpenQuiz?.addEventListener("click", () => openStudyModal("quiz"));
   previewOpenThumbs?.addEventListener("click", openThumbs);
+
+  // Integrated Game Events
+  navOpenGame?.addEventListener("click", openGame);
+  heroOpenGame?.addEventListener("click", openGame);
+  sectionOpenGame?.addEventListener("click", openGame);
+  ctaOpenGame?.addEventListener("click", openGame);
+  btnReaderToGame?.addEventListener("click", openGame);
+  btnGameBackToLanding?.addEventListener("click", closeGame);
+  btnGameToReader?.addEventListener("click", () => openReader(1));
+  btnGameReload?.addEventListener("click", reloadGame);
+  btnReloadGoogleForm?.addEventListener("click", () => {
+    if (!googleFormFrame) return;
+    const baseSrc = googleFormFrame.getAttribute("src");
+    if (baseSrc) {
+      googleFormFrame.src = baseSrc;
+    }
+  });
+  btnGameFullscreen?.addEventListener("click", () => {
+    if (!document.fullscreenElement) {
+      gameShell.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  });
 
   // Controls Wiring
   btnHome.addEventListener("click", () => goToPosition(0));
