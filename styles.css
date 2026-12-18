@@ -195,6 +195,15 @@ body.mode-game {
 }
 
 /* Brand Mark */
+.brand-logo {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  flex-shrink: 0;
+  display: block;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.55));
+}
+
 .brand-bracelet {
   width: 30px;
   height: 30px;
@@ -1181,6 +1190,20 @@ body.mode-game .landing-page {
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
+}
+
+.footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.footer-logo {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  flex-shrink: 0;
+  display: block;
 }
 
 /* Scroll Reveal Animation */
